@@ -17,7 +17,7 @@ async function token(){
  }
  if(!session)throw new Error("Signed out");return session.access_token;
 }
-async function storage(name){return api("/storage/v1/object/authenticated/archive/"+name,{},await token())}
+async function storage(name){return api("/functions/v1/archive-file?file="+encodeURIComponent(name),{},await token())}
 async function invitations(options){return (await api("/functions/v1/archive-invitations",options,await token())).json()}
 function pane(id){for(const name of ["viewer","gallery","manage"])$(name).hidden=name!==id}
 async function openTree(){
