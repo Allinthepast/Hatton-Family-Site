@@ -6,6 +6,7 @@ async function api(path, options={}, token=""){
  const res=await fetch(base+path,{...options,cache:"no-store",headers:{apikey:key,...(token?{Authorization:"Bearer "+token}:{}),...options.headers}});
  if(!res.ok)throw new Error("Request failed ("+res.status+")");return res;
 }
+$("photosButton").hidden=true;
 function post(body){return {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}}
 function accept(data){session={...data,expires:Date.now()+data.expires_in*1000}}
 async function token(){
@@ -55,7 +56,7 @@ $("login").onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=
  try{accept(await(await api("/auth/v1/token?grant_type=password",post({email:$("email").value.trim(),password:$("password").value}))).json());
  const membership=await(await api("/rest/v1/archive_members?select=user_id",{},await token())).json();if(!membership.length)throw Error();
  $("password").value="";$("login").hidden=true;$("nav").hidden=false;const epoch=sessionEpoch;
- invitations({}).then(()=>{if(session&&epoch===sessionEpoch)$("manageButton").hidden=false}).catch(()=>{});await openTree()
+ invitations({}).then(()=>{if(session&&epoch===sessionEpoch){$("manageButton").hidden=false;$("photosButton").hidden=false}}).catch(()=>{});await openTree()
  }catch{session=null;status("Sign-in unsuccessful. Check your invitation, email address and password.")}finally{b.disabled=false}};
-$("logout").onclick=()=>{const t=session?.access_token;session=null;sessionEpoch++;viewEpoch++;if(t)api("/auth/v1/logout", {method:"POST"},t).catch(()=>{});clearPhoto();if($("photo").open)$("photo").close();$("viewer").removeAttribute("srcdoc");$("viewer").src="about:blank";$("groups").replaceChildren();$("members").replaceChildren();$("credentials").textContent="";$("nav").hidden=true;$("manageButton").hidden=true;$("login").hidden=false;pane("");status("Signed out.")};
+$("logout").onclick=()=>{const t=session?.access_token;session=null;sessionEpoch++;viewEpoch++;if(t)api("/auth/v1/logout", {method:"POST"},t).catch(()=>{});clearPhoto();if($("photo").open)$("photo").close();$("viewer").removeAttribute("srcdoc");$("viewer").src="about:blank";$("groups").replaceChildren();$("members").replaceChildren();$("credentials").textContent="";$("nav").hidden=true;$("manageButton").hidden=true;$("photosButton").hidden=true;$("login").hidden=false;pane("");status("Signed out.")};
 $("treeButton").onclick=openTree;$("photosButton").onclick=gallery;$("manageButton").onclick=manage;
