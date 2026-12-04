@@ -48,7 +48,20 @@ async function gallery(){
 async function manage(){
  const turn=++viewEpoch;pane("manage");status("");$("credentials").textContent="";
  try{const {members}=await invitations({});if(turn!==viewEpoch)return;$("members").replaceChildren();
- for(const member of members){const row=document.createElement("div"),b=document.createElement("button");row.className="row";row.append(document.createTextNode(member.email));b.textContent="Revoke access";b.onclick=async()=>{if(!confirm("Revoke access for "+member.email+"?"))return;try{await invitations(post({action:"revoke",id:member.id}));await manage()}catch{status("Could not revoke access.")}};row.append(b);$("members").append(row)}}catch{status("Could not load invitations.")}
+ for(const member of members){const row=document.createElement("div"),b=document.createElement("button");row.className="row";row.append(document.createTextNode(member.email));b.textContent="Revoke access";b.onclick=async()=>{if(!confirm("Revoke access for "+member.email+"?"))return;try{await invitations(post({action:"revoke",id:member.id}));await manage()}catch{status("Could not revoke access.")}};const reset=document.createElement("button");
+ reset.textContent="Reset password";
+ reset.onclick=async()=>{
+  if(!confirm("Create a new password for "+member.email+"? Their current password will stop working."))return;
+  reset.disabled=true;const epoch=sessionEpoch;$("credentials").textContent="";
+  try{
+   const result=await invitations(post({action:"reset",id:member.id}));
+   if(epoch!==sessionEpoch)return;
+   $("credentials").textContent="Site: "+location.href.split("#")[0]+"\nEmail: "+result.email+"\nNew password: "+result.password;
+   status("New password ready to copy.");
+  }catch{if(epoch===sessionEpoch)status("Could not confirm the reset. Try again to generate a fresh password.")}
+  finally{reset.disabled=false}
+ };
+ row.append(reset,b);$("members").append(row)}}catch{status("Could not load invitations.")}
 }
 $("invite").onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;const epoch=sessionEpoch;
  try{const result=await invitations(post({action:"invite",email:$("relative").value.trim()}));if(epoch!==sessionEpoch)return;await manage();if(epoch!==sessionEpoch)return;$("credentials").textContent="Site: "+location.href.split("#")[0]+"\nEmail: "+result.email+"\nPassword: "+result.password;$("relative").value=""}catch{status("Could not create the invitation. Check the address and existing accounts.")}finally{b.disabled=false}};
